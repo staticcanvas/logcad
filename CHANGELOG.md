@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Add the per-logger `persistHistory: false` option for console-only debug logs.
+- Add `getDebugHistory()` to read saved entries without replaying them to the console.
+- Migrate CI and release automation to GitHub Actions and add Rivet configuration.
+- Preserve browser bundles and add typed CommonJS and named ESM exports.
+- Fix debug replay for stored arguments and recover from malformed browser history.
+- Keep logging when arguments contain circular references or BigInts.
+
 ## **logcad** v0.6.0
 
 - ADD: Type Inference for intelisence
@@ -28,7 +37,7 @@
 
 - UPDATE: build now outputs proper ***UDM(browser)*** exports and ***ESM modules*** exports.
 - FIXED: CDN URL link `jsdelivr` and `unpkg`
- 
+
 ## **logcad** v0.4.9
 
 - ADDED: named exports for umd(browser) builds

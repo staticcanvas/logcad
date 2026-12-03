@@ -1,0 +1,110 @@
+name: CI
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+    # These globs include historical numeric tags and Rivet release tags.
+    tags: ['[0-9]*.[0-9]*.[0-9]*', 'v[0-9]*.[0-9]*.[0-9]*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+jobs:
+  checks:
+    name: Lint and tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: npm run lint
+      - run: npm test
+
+  build:
+    name: Build and validate packages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: npm run build
+      - run: npm run build:archives
+      - run: npm run validate:release
+      - run: npm run check:package
+      - run: npm run check:jsr
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-package
+          path: |
+            dist/logcad
+            dist/release-artifacts
+          if-no-files-found: error
+
+  release:
+    name: Publish packages and GitHub release
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [checks, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: release
+    concurrency:
+      group: package-release
+      queue: max
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+        with:
+          cache: ''
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-package
+          path: dist
+      - run: npm run validate:release
+      - run: npm run check:package
+      - name: Publish npm with trusted publishing
+        working-directory: dist/logcad
+        run: |
+          npm install --global npm@11.16.0
+          name="$(node -p 'require("./package.json").name')"
+          version="$(node -p 'require("./package.json").version')"
+          if npm view "$name@$version" version --json > "$RUNNER_TEMP/npm-version.json" 2> "$RUNNER_TEMP/npm-error.txt"; then
+            node -e 'if (require(process.argv[1]) !== process.argv[2]) process.exit(1)' "$RUNNER_TEMP/npm-version.json" "$version"
+            echo "$name@$version is already published; skipping."
+          elif node -e 'if (require(process.argv[1]).error?.code !== "E404") process.exit(1)' "$RUNNER_TEMP/npm-version.json"; then
+            npm publish --access public
+          else
+            cat "$RUNNER_TEMP/npm-error.txt" >&2
+            exit 1
+          fi
+      - name: Publish JSR with GitHub OIDC
+        working-directory: dist/logcad
+        run: |
+          version="$(node -p 'encodeURIComponent(require("./package.json").version)')"
+          status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            "https://api.jsr.io/scopes/staticcanvas/packages/logcad/versions/$version")"
+          case "$status" in
+            200) echo "JSR already has this version; skipping." ;;
+            404) node "$GITHUB_WORKSPACE/node_modules/jsr/dist/bin.js" publish --allow-dirty ;;
+            *) echo "JSR version lookup failed with HTTP $status" >&2; exit 1 ;;
+          esac
+      - name: Publish GitHub release attachments
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: node scripts/publish-github-release.mjs
