@@ -65,8 +65,16 @@ export function logc(segments) {
     if (segment.border) {
       style += `border: ${segment.border};`;
     }
-    format += '%c%s';
-    values.push(style, String(segment.text));
+    const text = String(segment.text);
+    format += '%c';
+    values.push(style);
+    // Pass percent signs as data so the console cannot interpret them as format specifiers.
+    if (text.includes('%')) {
+      format += '%s';
+      values.push(text);
+    } else {
+      format += text;
+    }
   }
   console.log(format, ...values);
 }

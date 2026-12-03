@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { format } from 'node:util';
 
 import logcad, { logc, logd, logdrl } from '../src/logcad.js';
 
@@ -30,12 +31,21 @@ test('preserves the default API and passes text literally to the console formatt
     { text: '%s %c', b: true },
     { text: ' ready', bg: 'cyan' },
   ]);
+  logc([
+    { text: 'Build', b: true },
+    { text: ' ready', bg: 'cyan' },
+  ]);
   assert.deepEqual(log.mock.calls[0].arguments, [
-    '%c%s%c%s',
+    '%c%s%c ready',
     'color: #000;font-weight: bold;',
     '%s %c',
     'color: #000;background-color: cyan;',
-    ' ready',
+  ]);
+  assert.equal(format(...log.mock.calls[0].arguments), '%s %c ready');
+  assert.deepEqual(log.mock.calls[1].arguments, [
+    '%cBuild%c ready',
+    'color: #000;font-weight: bold;',
+    'color: #000;background-color: cyan;',
   ]);
 });
 
@@ -51,7 +61,7 @@ test('keeps logging in Node when arguments contain cycles or BigInts', (t) => {
   assert.equal(log.mock.callCount(), 1);
   assert.equal(error.mock.callCount(), 0);
   assert.ok(
-    log.mock.calls[0].arguments.includes(
+    format(...log.mock.calls[0].arguments).includes(
       '{"count":"1","first":{"active":true},"second":{"active":true},"self":"[Circular]"}'
     )
   );
@@ -64,6 +74,24 @@ test('recovers corrupted history, caps storage, and dispatches browser events', 
   assert.equal(history()[0].trace.includes('logd'), true);
   assert.equal(events[0].type, 'debuglog');
   assert.deepEqual(events[0].detail, history()[0]);
+  assert.deepEqual(Object.keys(history()[0]).sort(), [
+    'action',
+    'args',
+    'message',
+    'name',
+    'styles',
+    'timestamp',
+    'trace',
+    'type',
+  ]);
+  assert.equal(history()[0].args, '');
+  assert.deepEqual(
+    history()[0].styles.find(({ text }) => text === 'Recovered'),
+    {
+      text: 'Recovered',
+      c: 'white',
+    }
+  );
   for (let index = 0; index < 102; index++) {
     logd({ name: 'app' }, 'tick', String(index), [index]);
   }
@@ -99,8 +127,8 @@ test('replays matching serialized and legacy argument arrays', (t) => {
   log.mock.resetCalls();
   logdrl({ name: 'APP', action: 'ST', args: ['x', 'y'] });
   assert.equal(log.mock.callCount(), 2);
-  assert.ok(log.mock.calls[0].arguments.includes('Legacy'));
-  assert.ok(log.mock.calls[1].arguments.includes('Current'));
+  assert.equal(format(...log.mock.calls[0].arguments), 'Legacy');
+  assert.match(format(...log.mock.calls[1].arguments), /Current/);
 });
 
 test('keeps console output available when browser storage is blocked', (t) => {
