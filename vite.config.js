@@ -1,7 +1,7 @@
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import terser from '@rollup/plugin-terser';
-import { defineConfig, version as viteVersion } from 'vite';
+import { defineConfig, normalizePath, version as viteVersion } from 'vite';
 import dts from 'vite-plugin-dts';
 
 const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
@@ -54,11 +54,13 @@ export default defineConfig({
     dts({
       outDir: join(packageRoot, 'src'),
       tsconfigPath: './tsconfig.json',
-      afterBuild() {
-        copyFileSync(
-          join(packageRoot, 'src', `${name}.d.ts`),
-          join(packageRoot, 'src', `${name}.d.cts`)
-        );
+      afterBuild(emittedFiles) {
+        const declarationPath = normalizePath(resolve(packageRoot, 'src', `${name}.d.ts`));
+        const declaration = emittedFiles.get(declarationPath);
+        if (!declaration) {
+          throw new Error(`Expected a fresh declaration at ${declarationPath}.`);
+        }
+        writeFileSync(join(packageRoot, 'src', `${name}.d.cts`), declaration);
       },
     }),
     {

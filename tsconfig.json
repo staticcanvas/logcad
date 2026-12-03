@@ -10,6 +10,7 @@
         "checkJs": false, // Don't error out on your JS code
         "declaration": true, // This tells it to generate .d.ts files
         "emitDeclarationOnly": true,
+        "rootDir": "src",
         "outDir": "dist",
         "declarationDir": "dist/types",
         "strict": false
