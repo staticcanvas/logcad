@@ -2,6 +2,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { pathToFileURL } from 'node:url';
+import { parseJsrConfig } from './parse-jsr-config.mjs';
 
 export const bundleNames = [
   'logcad.js',
@@ -27,7 +28,7 @@ export function validateTag(tag, version) {
 export function validateRelease(packageRoot = 'dist/logcad') {
   const manifest = JSON.parse(readFileSync('package.json', 'utf8'));
   const lock = JSON.parse(readFileSync('package-lock.json', 'utf8'));
-  const jsr = JSON.parse(readFileSync('jsr.jsonc', 'utf8'));
+  const jsr = parseJsrConfig(readFileSync('jsr.jsonc', 'utf8'));
   const staged = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8'));
   const stagedJsr = readFileSync(join(packageRoot, 'jsr.jsonc'));
   const { name, version } = manifest;

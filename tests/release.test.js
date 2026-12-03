@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { parseJsrConfig } from '../scripts/parse-jsr-config.mjs';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { generateReleaseMetadata } from '../scripts/generate-release-metadata.mjs';
@@ -25,6 +26,18 @@ const draft = {
   draft: true,
   upload_url: 'https://uploads.github.com/assets{?name,label}',
 };
+
+test('reads JSR manifests with comments and trailing commas and rejects invalid syntax', () => {
+  const config = parseJsrConfig(`{
+    "$schema": "https://jsr.io/schema/config-file.v1.json",
+    // Rivet may preserve trailing commas when updating the version.
+    "version": "0.7.0",
+    "exports": { ".": "./src/logcad.js", },
+  }`);
+  assert.equal(config.version, '0.7.0');
+  assert.equal(config.exports['.'], './src/logcad.js');
+  assert.throws(() => parseJsrConfig('{"version": }'), /jsr\.jsonc: ValueExpected/);
+});
 
 test('accepts historical tags and Rivet tags only for the matching version', () => {
   for (const tag of ['0.6.0', 'v0.6.0', 'v0.6.0-release']) validateTag(tag, '0.6.0');

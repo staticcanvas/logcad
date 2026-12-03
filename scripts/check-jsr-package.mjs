@@ -8,6 +8,7 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } fr
 import { basename, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
+import { parseJsrConfig } from './parse-jsr-config.mjs';
 
 const projectRoot = resolve(import.meta.dirname, '..');
 const packageName = JSON.parse(readFileSync(join(projectRoot, 'package.json'), 'utf8'))
@@ -83,11 +84,10 @@ try {
   const jsrManifestPath = existsSync(join(isolatedPackage, 'jsr.json'))
     ? join(isolatedPackage, 'jsr.json')
     : join(isolatedPackage, 'jsr.jsonc');
-  const jsrManifest = readFileSync(jsrManifestPath, 'utf8');
+  const manifestName = basename(jsrManifestPath);
+  const { exports } = parseJsrConfig(readFileSync(jsrManifestPath, 'utf8'), manifestName);
   const entrypoints = [
-    ...new Set(
-      [...jsrManifest.matchAll(/"(\.\/[^"\n]+\.(?:[cm]?[jt]sx?))"/g)].map((match) => match[1])
-    ),
+    ...new Set(typeof exports === 'string' ? [exports] : Object.values(exports ?? {})),
   ];
   if (!entrypoints.length) {
     throw new Error(`Could not find any JSR entrypoints in ${basename(jsrManifestPath)}.`);
