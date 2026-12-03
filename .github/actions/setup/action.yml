@@ -1,0 +1,16 @@
+name: Set up Logcad
+description: Install the pinned Node.js runtime and locked dependencies.
+inputs:
+  cache:
+    description: Cache npm downloads in validation jobs.
+    default: npm
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version-file: .nvmrc
+        cache: ${{ inputs.cache }}
+        package-manager-cache: false
+    - shell: bash
+      run: npm ci --include=dev --no-audit --prefer-offline

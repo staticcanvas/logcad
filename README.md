@@ -1,204 +1,84 @@
+# <img src="https://raw.githubusercontent.com/staticcanvas/general-resources/main/logos/logcad/dist/png/logcad-128x128.png" alt="" width="64"> Logcad
 
+[![MIT license](https://img.shields.io/github/license/staticcanvas/logcad?style=flat&labelColor=00ffff&color=0000af)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/staticcanvas/logcad/ci.yml?branch=main&style=flat&logo=github&labelColor=00ffff&color=0000af)](https://github.com/staticcanvas/logcad/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/@staticcanvas/logcad?style=flat&logo=npm&labelColor=00ffff&color=0000af)](https://www.npmjs.com/package/@staticcanvas/logcad)
+[![JSR](https://img.shields.io/jsr/v/@staticcanvas/logcad?style=flat&logo=jsr&labelColor=00ffff&color=0000af)](https://jsr.io/@staticcanvas/logcad)
+[![jsDelivr](https://img.shields.io/jsdelivr/npm/hm/@staticcanvas/logcad?style=flat&logo=jsdelivr&labelColor=00ffff&color=0000af)](https://www.jsdelivr.com/package/npm/@staticcanvas/logcad)
+[![Unpkg](https://img.shields.io/npm/v/@staticcanvas/logcad?style=flat&logo=unpkg&labelColor=00ffff&color=0000af&label=unpkg)](https://unpkg.com/@staticcanvas/logcad)
 
-# <img src="https://raw.githubusercontent.com/staticcanvas/general-resources/main/logos/logcad/dist/png/logcad-128x128.png" width="64" > **Logcad**( log color and debug )
+## Overview
 
-A lightweight utility for styled console logging and simple debug message capture.
+Logcad is a dependency-free JavaScript library for styled console output and browser debug history. Use it from a browser script tag or an ES module. The development build also provides a CommonJS entry point and TypeScript declarations.
 
-[![gitlab-license](https://img.shields.io/gitlab/license/staticcanvas/logcad?style=flat&&labelColor=00ffff&color=0000af&logoColor=ffffff)](https://gitlab.com/staticcanvas/logcad/-/blob/main/README.md?ref_type=heads) [![npm](https://img.shields.io/npm/v/@staticcanvas/logcad?style=flat&logo=npm&labelColor=00ffff&color=0000af)](https://www.npmjs.com/package/logcad) [![jsr.io](https://img.shields.io/jsr/v/@staticcanvas/logcad?style=flat&logo=jsr&labelColor=00ffff&color=0000af)](https://www.jsr.io/npm/@staticcanvas/logcad) [![jsdelivr](https://img.shields.io/jsdelivr/npm/hm/logcad?style=flat&logo=jsdelivr&labelColor=00ffff&color=0000af)](https://www.jsdelivr.com/package/npm/@staticcanvas/logcad) [![unpkg](https://img.shields.io/npm/v/@staticcanvas/logcad?style=flat&logo=unpkg&labelColor=00ffff&color=0000af&label=unpkg)](https://unpkg.com/@staticcanvas/logcad)
+## Installation
 
-## ◾**Overview**
-- **Purpose**: Logs CSS-styled messages to the browser console and captures short debug entries to `localStorage` for lightweight client-side debugging.
-- **Key exports**: 
-  - `logcad.logc` (styled console output)
-  - `logcad.logd` (debug logger that records to `localStorage`, dispatches a `debuglog` event).
-  - `logcad.logdrl` (debug log reader that reads from `localStorage` and dispatches a `debuglog` event).
-
-## ◾ **Features**
-- **Styled console output**: Compose messages using simple objects (color, background, bold/italic/underline, border).
-- **Debug log Event**: Dispatches a `debuglog` event for realtime consumers.
-- **Debug capture**: `logd` stores debug entries in `localStorage` under `_debug_log` and dispatches a `debuglog` event for realtime consumers.
-- **Zero dependencies**: Pure JavaScript, designed for use in browser environments and CommonJS builds.
-
-## **Build**
-
-[![gitlab](https://img.shields.io/gitlab/pipeline-status/staticcanvas/logcad?style=flat&logo=gitlab&labelColor=00ffff&color=0000af)](https://gitlab.com/staticcanvas)
-
-
-Build uses `vite.js` and custom `rollup.js` config to bundle and or minify for targets `esm`, and `umd`.
-
-> `vite.config.js` and `package.json`
-
-***◾ Scripts***:
-
-```pre
-scripts:
-    dev
-    build
-    lint
-    lint:fix
-    update:npm
-    serve:example
-    publish:npm
+```sh
+npm install @staticcanvas/logcad
 ```
 
-### **Artifacts**
+Use `deno add jsr:@staticcanvas/logcad` to install from JSR.
 
-Artifacts are available on [GitLab Releases](https://gitlab.com/staticcanvas/logcad/-/releases) 
+The bundled files are available under `/dist/` on [jsDelivr](https://cdn.jsdelivr.net/npm/@staticcanvas/logcad/dist/) and [Unpkg](https://unpkg.com/@staticcanvas/logcad/dist/). Add `@<version>` after the package name to pin a release.
 
-##  **Installation**
+| File | Use |
+| --- | --- |
+| `logcad.js`, `logcad.min.js` | Browser script tags (UMD) |
+| `logcad.esm.js`, `logcad.esm.min.js` | ESM imports |
+| `logcad.cjs` | CommonJS `require()` in the development build |
 
-* **CDN**:    
-   - Link from a ***jsdelivr*** CDN
-   - Link from a ***unpkg*** CDN
-      > If you used a `CDN` link, you're good to go! `logcad` will be available in the global scope via `window.logc`, `window.logd`, and `window.logdrl` functions or just `logc`, `logd`, and `logdrl` functions as they are available in the global scope in browser environment.
-  
-  - if you use a `CND` with `type=module`:
-    ```javascript
-    import * as logcad from 'https://cdn.jsdelivr.net/npm/@staticcanvas/logcad@{version}/dist/logcad.esm.js';
-    // logcad is now available in the global scope `window.logc`, `window.logd`, `window.logdrl` or just `logc`, `logd`, `logdrl`
-    ```
+## Quick start
 
-* **NPM**: `npm install logcad@latest --save --save-dev`
-    - Add `logcad` as a devDependency and don't forget to add it in your `package.json` dependencies.
-    - Use: 
-      ```javascript
-      import * as logcad from 'logcad';`
-      ```
-> !note \
-> **🛑 Requirements**: \
-Node.js for local builds; runs in modern browsers that provide `console`, `localStorage`, and `CustomEvent`.
+```js
+import logcad from '@staticcanvas/logcad';
 
-## 🌐 CDNS
+const { logc, logd, logdrl } = logcad;
 
-Packages are available on npm by related jsdilver and unpkg cdns.
+logc([
+  { text: 'Build ', c: 'lightgreen', b: true },
+  { text: 'finished', c: 'white', bg: '#2a5934' },
+]);
 
-| ***JSDELIVR*** | LINK |
-|---|---|
-| **USD** | `https://cdn.jsdelivr.net/npm/@staticcanvas/logcad@{version}/dist/logcad.js` |
-| **USD minified** | `https://cdn.jsdelivr.net/npm/@staticcanvas/logcad@{version}/dist/logcad.min.js` |
-| **ESM Module** | `https://cdn.jsdelivr.net/npm/@staticcanvas/logcad@{version}/dist/logcad/+esm'` |
-| **ESM Module minified** | `https://cdn.jsdelivr.net/npm/@staticcanvas/logcad@{version}/dist/logcad.esm.min.js`  |
+logd({ name: 'build' }, 'compile', 'Finished compiling', ['assets']);
+logdrl({ name: 'build', args: ['assets'] });
+```
 
-| ***UNPKG*** | LINK |
-|---|---|
-| **USD** | `https://unpkg.com/@staticcanvas/logcad@{version}/dist/logcad.js` |
-| **USD minified** | `https://unpkg.com/@staticcanvas/logcad@{version}/dist/logcad.min.js` |
-| **ESM Module minified** | `https://unpkg.com/@staticcanvas/logcad@{version}/dist/logcad.esm.min.js` |
-| **ESM Module** | `https://unpkg.com/@staticcanvas/logcad@{version}/dist/logcad.esm.min.js`  |
+A browser script tag exposes `window.logcad` and the individual logging functions.
 
-https://cdn.jsdelivr.net/npm/@staticcanvas/logcad@0.4.10/+esm
+```html
+<script src="https://cdn.jsdelivr.net/npm/@staticcanvas/logcad/dist/logcad.min.js"></script>
+<script>
+  logcad.logd({ name: 'app' }, 'start', 'Ready');
+</script>
+```
 
-## 🟢 **Quick Start**
+## API reference
 
-- **Vanilla(`UMD(browser)`)** via `<script src="path|url">` tag: will be available in the global scope via `window.logcad`, `window.logc`,  `window.logd`. `window.logdrl`.
-  ```html
-  <script src="path/to/logcad.js"></script>
-  <!-- or via cdn: jsdelivr -->
-  <script src="https://cdn.jsdelivr.net/npm/@staticcanvas/logcad@0.3.0/dist/logcad.js"></script>
-  <!-- or via cdn: unpkg -->
-  <script src="https://unpkg.com/@staticcanvas/logcad@0.3.0/dist/logcad.js"></script>
-  ```
-  ```javascript
-  // UMD
-  logcad.logc([
-    { text: 'Hello UMD(browser)', c: '#fff', bg: '#333', b: true },
-    { text: ' Export Type', c: '#fff', bg: '#333', b: true }
-  ]);
+| Function | Behavior |
+| --- | --- |
+| `logc(segments)` | Logs adjacent segments to the console. Each segment takes `text` plus optional CSS fields `c` (color), `bg` (background), `b` (bold), `i` (italic), `u` (underlined), and `border`. |
+| `logd(logger, action, message, args?, trace?)` | Logs a debug entry with configurable badges. Use `name`, `color`, and `bg` for the logger, and `logname`, `logcolor`, and `logbg` for the debug badge. Pass `true` for `trace` to print a call stack. |
+| `logdrl(filter?)` | Replays stored entries. `name`, `action`, and `message` are case-insensitive substring filters. `args` matches entries whose logged argument array contains every requested value. |
 
-  logcad.logd(
-    { name: 'app', logname: 'app' }, 
-    'init', 
-    'App initialized', 
-    { user: 'alice' }
-  );
+In the browser, `logd` keeps the most recent 100 entries under the `_debug_log` localStorage key. Listen for the `debuglog` event on `window` to receive the saved entry through `event.detail`. Call `logdrl()` to replay the full history.
 
-  logcad.logdrl(
-    { name: 'app', logname: 'app' }, 
-    'init', 
-    'App initialized',
-  )
-  // or access via `window.logc` and `window.logd` which can be called via logc, logd, logdrl as they are available in the global scope in browser environment
-  ```
+## Development
 
-- **ESM6 Module(`ESM6(browser)` with `type="module"`)**: import from file or cdn and walla!
+Use the Node.js version in `.nvmrc`.
 
-  ```javascript
-  import { logc, logd } from 'path/to/logcad.js';
-  // or
-  import { logc, logd } from 'https://cdn.jsdelivr.net/npm/@staticcanvas/logcad@{version}/dist/logcad.esm.js';
-  // or 
-  import logcad from 'https://cdn.jsdelivr.net/npm/@staticcanvas/logcad@{version}/dist/logcad.esm.js';
+```sh
+npm ci
+npm run lint
+npm test
+npm run build
+npm run check:package
+npm run check:jsr
+```
 
-  // UMD
-  logc([
-    { text: 'Hello UMD(browser)', c: '#fff', bg: '#333', b: true },
-    { text: ' Export Type', c: '#fff', bg: '#333', b: true }
-  ]);
+The build stages both registry packages in `dist/logcad/`, including the bundles, their source maps, declarations, and the [registry README](README-npm.md). Run `npm run serve:example` and open `http://localhost:8080/example/` to try the browser example.
 
-  logd(
-    { name: 'app', logname: 'app' }, 
-    'init', 
-    'App initialized', 
-    { user: 'alice' }
-  );
-  ```
+Run `npm run build:archives` and `npm run release:preview` to inspect the release body, built archives, and checksums in `dist/release-preview/`. See the [release workflow guide](.github/CI.md) and [GitHub Releases](https://github.com/staticcanvas/logcad/releases).
 
-## 🟡 **API Reference**
-- **`logc(objectArray)`**: Logs CSS-styled messages.
-  - **Parameters**: `objectArray` — Array of objects where each object may include:
-    - `text` (***string***): Text to display (required).
-    - `c` (***string***): Text color (CSS color string). Default: `#000`.
-    - `bg` (***string***): Background color (CSS color string).
-    - `b` (***boolean***): Bold flag.
-    - `i` (***boolean***): Italic flag.
-    - `u` (***boolean***): Underline flag.
-    - `border` (***string***): CSS border value (e.g., `1px solid red`).
+## License
 
-- **`logd(name, action, message, args, trace = false)`**: Logs debug-style entries and records them in `localStorage`.
-  - **Parameters**:
-    - `name` (***object***): Logger metadata. Common properties: `name`, `logname`, `color`, `bg`, `logcolor`, `logbg`.
-    - `action` (***string***): Short action label.
-    - `message` (***string***): Descriptive message.
-    - `args` (***any***): Additional data; will be stringified.
-    - `trace` (***boolean***): If true, includes a stack trace in the output and saved entry.
-  - **Behavior**: Appends a structured entry to the `_debug_log` array in `localStorage` (keeps last 100 entries) and dispatches `window` `CustomEvent` named `debuglog` with the new entry in `detail`.
-
-- **`logdrl()`**: Prints the `_debug_log` array from `localStorage` to the console.
-  - **Behavior**: Reads the `_debug_log` array from `localStorage` and prints it to the console.
-  - **Returns**: The `_debug_log` array.
-  - **Example**: `logdrl({ name: 'server', logname: 'server' });`
-  - **Notes**: This function does not clear the `_debug_log` array in `localStorage`.
-
-### **Example**
-- Perform a simple styled message and a debug entry:
-
-  ```javascript
-  // log message in the color
-  logc([
-    { text: 'Server', c: 'white', bg: 'green', b: true },
-    { text: ' ✓ ', c: 'lightgreen' },
-    { text: 'Ready', c: 'white' }
-  ]);
-
-  // log debug
-  logd({ name: 'server', logname: 'server' }, 'listen', 'Server listening', { port: 8080 });
-
-  // read debug log
-  logdrl({ name: 'server', logname: 'server' });
-  ```
-
-**Development**
-- **Local edit**: Edit `src/logcad.js` directly. The module is dependency-free.
-- **Testing in browser**: Open a page that imports or includes `src/logcad.js` and call `logc`/`logd` from the console.
-- **Dev notes**: `logd` assumes `localStorage` and `window` are available. In Node-only environments, `logd` will not persist to `localStorage`.
-
-## Roadmap
-
-- [ ] Support for multiple log levels (debug, info, warning, error)
-  - [ ] controlled by `loglevel` variable in `src/logcad.js`
-  - [x] can pull from `localStorage` `_debug_log_level` variable
-
-
-## **License**
-
-**MIT** — See `LICENSE` file in the repository.
+[MIT](LICENSE)
