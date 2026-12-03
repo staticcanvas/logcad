@@ -35,7 +35,7 @@ npm run release:preview
 
 `release:preview` renders the body and all 16 attachments without contacting GitHub. It uses the checked-out `origin/main` ref for commit notes. Set `RELEASE_TAG` to preview a particular matching tag. Rivet uses `v<version>-release`. Historical `<version>` and `v<version>` stable tags are also accepted. Validation checks the npm manifest, both npm lockfile version fields, and the root and staged JSR manifests.
 
-Rivet reads `.rivet/repo_config.json` and `.rivet/repo_meta.json`. Pass `-SkipReadmeMetadata` during Rivet release preparation to preserve the GitHub README headers, and rerun the commands above after any version changes. The root npm publish guard directs publishers to the validated `dist/logcad` directory. Both registries receive the contents of `README-npm.md` as their top-level `README.md`.
+Rivet reads `.rivet/repo_config.json` and `.rivet/repo_meta.json`. Pass `-SkipReadmeMetadata` during Rivet release preparation to preserve the GitHub README headers, and run `npm install --package-lock-only` after a version change to sync the npm lockfile. Run the checks above before tagging the release. The root npm publish guard directs publishers to the validated `dist/logcad` directory. Both registries receive the contents of `README-npm.md` as their top-level `README.md`.
 
 ## Hosted setup
 
