@@ -33,6 +33,18 @@
  * @property {string[]} [args] Values that must all occur in the recorded argument array.
  */
 
+/**
+ * @typedef {object} DebugEntry
+ * @property {string} timestamp ISO timestamp.
+ * @property {'debug'} type Entry type.
+ * @property {string} name Logger name.
+ * @property {string} action Action being performed.
+ * @property {string} message Debug message.
+ * @property {string | unknown[]} [args] Serialized arguments or a legacy argument array.
+ * @property {string | null} trace Recorded call stack when requested.
+ * @property {StyledMessage[]} styles Text and CSS styles for replay.
+ */
+
 const storageKey = '_debug_log';
 const historyLimit = 100;
 
@@ -219,32 +231,42 @@ function matchesArgs(stored, filter) {
 }
 
 /**
+ * Read saved browser debug entries in recording order.
+ *
+ * @param {DebugFilter} [filter] Filters to apply together.
+ * @returns {DebugEntry[]} Matching entries, or an empty array when history is unavailable.
+ */
+export function getDebugHistory(filter = {}) {
+  if (typeof window === 'undefined') {
+    return [];
+  }
+  let history;
+  try {
+    history = readHistory(window.localStorage);
+  } catch {
+    return [];
+  }
+
+  const { name, action, message, args } = filter ?? {};
+  return history.filter(
+    (entry) =>
+      Array.isArray(entry?.styles) &&
+      matchesText(entry.name, name) &&
+      matchesText(entry.action, action) &&
+      matchesText(entry.message, message) &&
+      matchesArgs(entry.args, args)
+  );
+}
+
+/**
  * Replay browser debug history to the console, optionally filtering entries.
  *
  * @param {DebugFilter} [filter] Filters to apply together.
  * @returns {void}
  */
 export function logdrl(filter = {}) {
-  if (typeof window === 'undefined') {
-    return;
-  }
-  let history;
-  try {
-    history = readHistory(window.localStorage);
-  } catch {
-    return;
-  }
-
-  for (const entry of history) {
-    if (
-      Array.isArray(entry?.styles) &&
-      matchesText(entry.name, filter.name) &&
-      matchesText(entry.action, filter.action) &&
-      matchesText(entry.message, filter.message) &&
-      matchesArgs(entry.args, filter.args)
-    ) {
-      logc(entry.styles);
-    }
+  for (const entry of getDebugHistory(filter)) {
+    logc(entry.styles);
   }
 }
 

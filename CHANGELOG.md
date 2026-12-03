@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add `getDebugHistory()` to read saved entries without replaying them to the console.
 - Migrate CI and release automation to GitHub Actions and add Rivet configuration.
 - Preserve browser bundles and add typed CommonJS and named ESM exports.
 - Fix debug replay for stored arguments and recover from malformed browser history.

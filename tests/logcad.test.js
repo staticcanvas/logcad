@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { format } from 'node:util';
 
-import logcad, { logc, logd, logdrl } from '../src/logcad.js';
+import logcad, { getDebugHistory, logc, logd, logdrl } from '../src/logcad.js';
 
 function mockBrowser(t, stored) {
   const events = [];
@@ -57,6 +57,7 @@ test('keeps logging in Node when arguments contain cycles or BigInts', (t) => {
   const args = { count: 1n, first: shared, second: shared };
   args.self = args;
   logd(style, 'start', 'Ready', args);
+  assert.deepEqual(getDebugHistory(), []);
   logdrl();
   assert.equal(log.mock.callCount(), 1);
   assert.equal(error.mock.callCount(), 0);
@@ -100,8 +101,8 @@ test('recovers corrupted history, caps storage, and dispatches browser events', 
   assert.equal(history().at(-1).message, '101');
 });
 
-test('replays matching serialized and legacy argument arrays', (t) => {
-  mockBrowser(
+test('reads and replays matching serialized and legacy argument arrays', (t) => {
+  const { history } = mockBrowser(
     t,
     JSON.stringify([
       null,
@@ -125,7 +126,20 @@ test('replays matching serialized and legacy argument arrays', (t) => {
   logd({ name: 'app' }, 'start', 'Current', ['x', 'y']);
   logd({ name: 'other' }, 'start', 'Other', ['x', 'y']);
   log.mock.resetCalls();
-  logdrl({ name: 'APP', action: 'ST', args: ['x', 'y'] });
+  const filter = { name: 'APP', action: 'ST', args: ['x', 'y'] };
+  const entries = getDebugHistory(filter);
+  assert.deepEqual(
+    entries.map(({ message }) => message),
+    ['Legacy', 'Current']
+  );
+  entries[0].message = 'Changed';
+  assert.equal(history()[1].message, 'Legacy');
+  assert.deepEqual(
+    getDebugHistory({ ...filter, message: 'cur' }).map(({ message }) => message),
+    ['Current']
+  );
+  assert.equal(log.mock.callCount(), 0);
+  logdrl(filter);
   assert.equal(log.mock.callCount(), 2);
   assert.equal(format(...log.mock.calls[0].arguments), 'Legacy');
   assert.match(format(...log.mock.calls[1].arguments), /Current/);
@@ -141,6 +155,7 @@ test('keeps console output available when browser storage is blocked', (t) => {
   const log = t.mock.method(console, 'log', () => {});
   const error = t.mock.method(console, 'error', () => {});
   logd({}, 'setup', 'Still logs');
+  assert.deepEqual(getDebugHistory(), []);
   assert.doesNotThrow(() => logdrl());
   assert.equal(log.mock.callCount(), 1);
   assert.equal(error.mock.callCount(), 1);

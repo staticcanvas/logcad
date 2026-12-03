@@ -91,6 +91,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     run('tar', ['-xf', tarball, '-C', temporary]);
     const extracted = join(temporary, 'package');
     const checkAPI = `
+      if (typeof api.getDebugHistory !== 'function') {
+        throw new Error('Missing history reader export.');
+      }
       for (const name of ['logc', 'logd', 'logdrl']) {
         if (typeof api[name] !== 'function' || api[name] !== api.default[name]) {
           throw new Error('Missing or inconsistent export: ' + name);
@@ -111,6 +114,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
       const browser = {};
       browser.window = browser;
       runInNewContext(readFileSync(join(extracted, 'dist', file), 'utf8'), browser);
+      if (typeof browser.logcad?.getDebugHistory !== 'function') {
+        throw new Error(`Missing UMD history reader in ${file}.`);
+      }
       for (const name of ['logc', 'logd', 'logdrl']) {
         if (typeof browser[name] !== 'function' || browser[name] !== browser.logcad?.[name]) {
           throw new Error(`Missing UMD global ${name} in ${file}.`);

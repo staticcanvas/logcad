@@ -93,7 +93,7 @@ If a feature is complete, commit and push outstanding changes.
 
 - [x] 🟡 🌟 ✅ 1️⃣ **CONSUMER COMPATIBILITY** - Verify the staged package against Hawk, Lume, and Snailtrail. Preserve the default API, browser globals, storage key, event name, and history entry fields.
   - Verified the staged ESM and UMD bundles with the Hawk and Lume debug adapters and Snailtrail’s console panel in Chromium.
-- [ ] 🟡 🌟 🌀 2️⃣ **HISTORY ACCESS** - Add a filtered history reader alongside console replay and document the shared filters.
-- [ ] 🟡 🌟 ⏳ 3️⃣ **HISTORY PERSISTENCE** - Add an opt-out per logger while preserving existing capture defaults and event behavior.
+- [x] 🟡 🌟 ✅ 2️⃣ **HISTORY ACCESS** - Add a filtered history reader alongside console replay and document the shared filters.
+- [ ] 🟡 🌟 🌀 3️⃣ **HISTORY PERSISTENCE** - Add an opt-out per logger while preserving existing capture defaults and event behavior.
 
 > **Note!** Named loggers and severity levels need a separate TypeFlow integration review because they would change how its existing console and history settings route diagnostics.

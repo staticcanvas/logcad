@@ -102,6 +102,9 @@ A browser script tag exposes `window.logcad` and the individual logging function
 | `logc(segments)` | Logs adjacent segments to the console. Each segment takes `text` plus optional style fields `c` (color), `bg` (background), `b` (bold), `i` (italic), `u` (underlined), and `border`. |
 | `logd(logger, action, message, args?, trace?)` | Logs a debug entry. Set `name`, `color`, and `bg` for the logger badge, or `logname`, `logcolor`, and `logbg` for the debug badge. Pass `true` for `trace` to print a call stack. |
 | `logdrl(filter?)` | Replays stored entries. `name`, `action`, and `message` use case-insensitive substring matching. Every value in `filter.args` must occur in the logged argument array. |
+| `getDebugHistory(filter?)` | Returns saved entries in recording order using the same filters as `logdrl()`. Returns an empty array when browser history is unavailable. |
+
+Import `getDebugHistory` as a named export or use `window.logcad.getDebugHistory` with the browser bundle.
 
 Browser history lives under the `_debug_log` localStorage key. Listen for `debuglog` on `window` to receive each saved entry in `event.detail`. Call `logdrl()` to replay the full history.
 
