@@ -1,6 +1,6 @@
 {
   "name": "@staticcanvas/logcad",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "A lightweight utility for styled console logging and simple debug message capture in the console",
   "license": "MIT",
   "type": "module",
