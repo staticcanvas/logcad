@@ -36,6 +36,8 @@ For a browser script, load the UMD bundle from [jsDelivr](https://cdn.jsdelivr.n
 
 Import `getDebugHistory` as a named export or use `window.logcad.getDebugHistory` with the browser bundle.
 
+Pass `{ name: 'app', persistHistory: false }` to `logd` for console-only output. These entries skip storage and the `debuglog` event.
+
 Browser debug history stores up to 100 entries in `localStorage` under `_debug_log`. After saving, Logcad dispatches a `debuglog` event on `window` with the entry in `event.detail`. Console output works in Node, where browser history is unavailable.
 
 See the repository for source, development commands, and downloads. [Logcad on GitHub](https://github.com/staticcanvas/logcad)

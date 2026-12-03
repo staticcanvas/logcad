@@ -160,3 +160,26 @@ test('keeps console output available when browser storage is blocked', (t) => {
   assert.equal(log.mock.callCount(), 1);
   assert.equal(error.mock.callCount(), 1);
 });
+
+test('logger persistence opt-out keeps console output and leaves saved history and events alone', (t) => {
+  const { events, history } = mockBrowser(t, '[]');
+  const log = t.mock.method(console, 'log', () => {});
+  logd({ name: 'app' }, 'start', 'Saved');
+  const saved = history();
+  const storage = window.localStorage;
+  let accessed = false;
+  Object.defineProperty(window, 'localStorage', {
+    get() {
+      accessed = true;
+      return storage;
+    },
+  });
+
+  log.mock.resetCalls();
+  logd({ name: 'app', persistHistory: false }, 'poll', 'Console only', ['sample'], true);
+  assert.equal(log.mock.callCount(), 2);
+  assert.match(format(...log.mock.calls[0].arguments), /Console only/);
+  assert.equal(accessed, false);
+  assert.deepEqual(history(), saved);
+  assert.equal(events.length, 1);
+});

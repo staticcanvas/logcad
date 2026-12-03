@@ -23,6 +23,7 @@
  * @property {string} [logname='⊖ logd'] Debug badge text.
  * @property {string} [logcolor='white'] Debug badge color.
  * @property {string} [logbg='#DD3224'] Debug badge background.
+ * @property {boolean} [persistHistory=true] Save the entry and dispatch a browser history event.
  */
 
 /**
@@ -130,6 +131,7 @@ function encodeArgs(args) {
 /**
  * Log a styled debug message. In browsers with local storage, keep the last 100
  * entries and dispatch a `debuglog` event with the new entry in `detail`.
+ * Set `logger.persistHistory` to `false` for console output only.
  *
  * @param {LoggerStyle} logger Logger name and badge styling.
  * @param {string} action Action being performed.
@@ -181,7 +183,7 @@ export function logd(logger, action, message, args, trace = false) {
     ]);
   }
 
-  if (typeof window === 'undefined') {
+  if (typeof window === 'undefined' || logger?.persistHistory === false) {
     return;
   }
 

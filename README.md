@@ -106,6 +106,8 @@ A browser script tag exposes `window.logcad` and the individual logging function
 
 Import `getDebugHistory` as a named export or use `window.logcad.getDebugHistory` with the browser bundle.
 
+Pass `{ name: 'app', persistHistory: false }` to `logd` for console-only output. These entries skip storage and the `debuglog` event.
+
 Browser history lives under the `_debug_log` localStorage key. Listen for `debuglog` on `window` to receive each saved entry in `event.detail`. Call `logdrl()` to replay the full history.
 
 ## **Build from source**
