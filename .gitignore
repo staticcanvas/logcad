@@ -24,3 +24,7 @@ automation-devops
 ./gx
 
 # revit
+rivet/
+
+# devtracker
+devtracker.md
