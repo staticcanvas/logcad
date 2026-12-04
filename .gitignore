@@ -21,10 +21,13 @@ Thumbs.db
 automation-devops
 
 # gx
-./gx
+gx/
 
 # revit
 rivet/
 
 # devtracker
 devtracker.md
+
+# Context source
+context-source/
